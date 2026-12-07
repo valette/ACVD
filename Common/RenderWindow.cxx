@@ -298,7 +298,15 @@ void RenderWindow::AttachToRenderWindow(RenderWindow *Window)
 		for ( auto attached : win->attachedWindows )
 			allWindows.insert( attached );
 
-	for ( auto win : this->attachedWindows ) {
+	// Propagate the group to every window of the group. We must not iterate
+	// over this->attachedWindows here: the assignment below replaces the
+	// attachedWindows set of each member, and since this set is seeded with
+	// "this" (see the constructor), visiting win == this would modify the
+	// range currently being iterated and invalidate its iterators. allWindows
+	// is a local, non-aliased set (it contains every member of the group,
+	// as each window's set always contains itself), so iterating over it is
+	// safe while the members' sets are being updated.
+	for ( auto win : allWindows ) {
 		win->attachedWindows = allWindows;
 		win->GetMeshRenderer()->SetActiveCamera( cam );
 	}
