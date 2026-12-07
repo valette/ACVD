@@ -754,6 +754,17 @@ void vtkDiscreteRemeshing < Metric >::SamplingPreProcessing () {
 		double Range[2];
 		CellsIndicators->GetRange (Range);
 		cout<<"Indicators Range : "<<Range[0]<<"  "<<Range[1]<<endl;
+		if ( ( Range[ 1 ] == 0 ) && ( this->MetricContext.GetGradation () > 0 ) )
+		{
+			// All curvature indicators are zero (e.g. a flat mesh). Applying the
+			// gradation would turn every item weight to zero, so the initial
+			// region growing could never reach its target weight: the first
+			// cluster would absorb the whole mesh and the result would have no
+			// triangles. Fall back to uniform sampling.
+			cout << "WARNING: all curvature indicators are zero (flat mesh); "
+				"disabling gradation and using uniform sampling" << endl;
+			this->MetricContext.SetGradation (0);
+		}
 		double MaxIndicatorColor = 0;
 		double MeanIndicator = 0;
 
