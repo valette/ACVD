@@ -1291,22 +1291,20 @@ void vtkUniformClustering<Metric,EdgeType>::ComputeInitialRandomSampling(
 		vtkIdType item;
 
 		while ( 1 ) {
-//cout << "NumberOfRemainingRegions : " << NumberOfRemainingRegions << endl;
-//cout << "item : " << FirstItem << endl;
 			item = Items[ FirstItem ];
 			FirstItem++;
 			vtkIdType clust = Sampling->GetValue( item );
 			if ( clust == this->NumberOfClusters ) break;
 			if (this->ClustersSizes->GetValue( clust ) == 1 ) continue;
-			Sampling->SetValue( item, NumberOfRemainingRegions + offset );
 			( *this->ClustersSizes->GetPointer( clust ) )--;
-			( *this->ClustersSizes->GetPointer( NumberOfRemainingRegions + offset ) )++;
 			break;
 
 		}
 
 		NumberOfRemainingRegions--;
-		Sampling->SetValue( item, NumberOfRemainingRegions + offset );
+		vtkIdType NewClust = NumberOfRemainingRegions + offset;
+		Sampling->SetValue( item, NewClust );
+		( *this->ClustersSizes->GetPointer( NewClust ) )++;
 
 	}
 
