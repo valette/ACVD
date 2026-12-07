@@ -777,7 +777,15 @@ template < class Metric > void vtkThreadedClustering < Metric >::Init ()
 	vtkUniformClustering < Metric >::Init ();
 	int i;
 
-	this->PoolSize=this->PoolingRatio*NumberOfThreads+1;
+	// ComputeEdgesLayout() places the pool regions with
+	// ComputeInitialRandomSampling(), which counts them in ClustersSizes and
+	// marks unassigned items with NumberOfClusters. More regions than clusters
+	// would overflow the former and collide with the latter.
+	int NumberOfRegions = this->PoolingRatio * this->NumberOfThreads;
+	if ( NumberOfRegions > this->NumberOfClusters )
+		NumberOfRegions = this->NumberOfClusters;
+
+	this->PoolSize = NumberOfRegions + 1;
 	this->ComputeEdgesLayout ();
 
 	// allocate statistics arrays
