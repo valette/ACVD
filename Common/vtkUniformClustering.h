@@ -1288,18 +1288,25 @@ void vtkUniformClustering<Metric,EdgeType>::ComputeInitialRandomSampling(
 
 	while( NumberOfRemainingRegions ) {
 
-		vtkIdType item;
+		vtkIdType item = -1;
 
-		while ( 1 ) {
+		// Look for an item that can seed a new region: an unassigned item,
+		// or an item taken from a region that holds more than one item.
+		while ( FirstItem < this->GetNumberOfItems() ) {
+
 			item = Items[ FirstItem ];
 			FirstItem++;
 			vtkIdType clust = Sampling->GetValue( item );
 			if ( clust == this->NumberOfClusters ) break;
-			if (this->ClustersSizes->GetValue( clust ) == 1 ) continue;
+			if ( this->ClustersSizes->GetValue( clust ) == 1 ) continue;
+
 			( *this->ClustersSizes->GetPointer( clust ) )--;
 			break;
 
 		}
+
+		// No item left that could seed another region.
+		if ( item < 0 ) break;
 
 		NumberOfRemainingRegions--;
 		vtkIdType NewClust = NumberOfRemainingRegions + offset;
