@@ -278,15 +278,18 @@
 
     ACVD.loadMeshWithColors = async function( file, maxDistance, opts ) {
 
-        const mesh = await desk.THREE.Loader.loadMesh( file, opts );
+        const mesh = await desk.THREE.Loader.loadMesh( file, { compress : false, ...opts}  );
         const nVertices = mesh.geometry.attributes.position.count;
-        mesh.geometry.attributes.Distance.itemSize = 4;
+        let multiplier = 1;
+        if ( mesh.geometry.attributes.Distance.array.length != nVertices )
+            multiplier = 4;
+        mesh.geometry.attributes.Distance.itemSize = multiplier;
         mesh.geometry.attributes.Distance.count = nVertices;
         const colors = new THREE.BufferAttribute( new Float32Array( nVertices * 3 ), 3 );
 
         for (let i = 0; i < nVertices; i++) {
 
-            const distance = mesh.geometry.attributes.Distance.array[ 4 * i ];
+            const distance = mesh.geometry.attributes.Distance.array[ multiplier * i ];
             colors.set( this.getColorFromValue( distance, maxDistance ).map( v => v / 255 ), i * 3 );
 
         }
